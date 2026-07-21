@@ -1,0 +1,345 @@
+/* ============================================================
+   Balloon Shooter — Global Styles
+   A dark, space-arcade feel with vibrant accent colors.
+   ============================================================ */
+
+/* Google Font */
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@400;500;600&display=swap');
+
+/* ---- CSS Custom Properties (Design Tokens) ---- */
+:root {
+  --color-bg:         #0d0d1a;
+  --color-surface:    #16162a;
+  --color-surface-2:  #1e1e35;
+  --color-border:     #2e2e5a;
+  --color-primary:    #7c3aed;      /* purple */
+  --color-primary-lit:#a855f7;
+  --color-accent:     #f59e0b;      /* amber for score/highlights */
+  --color-danger:     #ef4444;
+  --color-success:    #22c55e;
+  --color-text:       #e2e8f0;
+  --color-muted:      #64748b;
+
+  --font-display: 'Orbitron', monospace;
+  --font-body:    'Inter', sans-serif;
+
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+
+  --shadow-glow: 0 0 20px rgba(124, 58, 237, 0.4);
+}
+
+/* ---- Reset ---- */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body, #root {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ---- App Shell ---- */
+.app-shell {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ---- HUD Overlay (rendered by React, sits on top of Phaser canvas) ---- */
+.hud {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  padding: 12px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  pointer-events: none;         /* Let clicks pass through to Phaser canvas */
+  z-index: 10;
+}
+
+.hud-stat {
+  font-family: var(--font-display);
+  font-size: clamp(0.75rem, 2vw, 1rem);
+  letter-spacing: 0.05em;
+  text-shadow: 0 0 8px var(--color-primary);
+}
+
+.hud-stat span {
+  color: var(--color-accent);
+  font-size: 1.25em;
+}
+
+.hud-timer {
+  color: var(--color-danger);
+  animation: pulse-text 1s ease-in-out infinite alternate;
+}
+
+@keyframes pulse-text {
+  from { opacity: 1; }
+  to   { opacity: 0.6; }
+}
+
+/* ---- Game Container ---- */
+.game-container {
+  width: 100%;
+  height: 100%;
+  position: relative;
+}
+
+.game-container canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+/* ---- Leaderboard Panel ---- */
+.leaderboard {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  min-width: 300px;
+  max-width: 420px;
+  box-shadow: var(--shadow-glow);
+}
+
+.leaderboard h2 {
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  text-align: center;
+  letter-spacing: 0.1em;
+  color: var(--color-primary-lit);
+  margin-bottom: 16px;
+  text-transform: uppercase;
+}
+
+.leaderboard-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.leaderboard-table th,
+.leaderboard-table td {
+  padding: 8px 12px;
+  text-align: left;
+  font-size: 0.9rem;
+}
+
+.leaderboard-table th {
+  color: var(--color-muted);
+  font-weight: 600;
+  border-bottom: 1px solid var(--color-border);
+  text-transform: uppercase;
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+}
+
+.leaderboard-table tr:nth-child(even) td {
+  background: var(--color-surface-2);
+}
+
+.leaderboard-table tr:first-child td {
+  color: var(--color-accent);
+  font-weight: 700;
+}
+
+.leaderboard-error {
+  color: var(--color-danger);
+  text-align: center;
+  font-size: 0.85rem;
+  padding: 12px 0;
+}
+
+.leaderboard-loading {
+  color: var(--color-muted);
+  text-align: center;
+  font-size: 0.85rem;
+  padding: 12px 0;
+}
+
+/* ---- Game Over Overlay ---- */
+.gameover-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(13, 13, 26, 0.85);
+  backdrop-filter: blur(8px);
+  animation: fade-in 0.4s ease;
+}
+
+@keyframes fade-in {
+  from { opacity: 0; transform: scale(0.95); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+.gameover-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: 36px 40px;
+  text-align: center;
+  max-width: 480px;
+  width: 90%;
+  box-shadow: var(--shadow-glow);
+}
+
+.gameover-card h1 {
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 4vw, 2.2rem);
+  color: var(--color-primary-lit);
+  margin-bottom: 8px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+.gameover-score {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 6vw, 3.5rem);
+  color: var(--color-accent);
+  margin: 12px 0 24px;
+  text-shadow: 0 0 20px rgba(245, 158, 11, 0.5);
+}
+
+.score-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.score-form input {
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.score-form input:focus {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 2px rgba(124, 58, 237, 0.25);
+}
+
+/* ---- Buttons ---- */
+.btn {
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  border: none;
+  border-radius: var(--radius-sm);
+  padding: 10px 20px;
+  cursor: pointer;
+  transition: transform 0.15s, box-shadow 0.15s, opacity 0.15s;
+}
+
+.btn:hover   { transform: translateY(-2px); }
+.btn:active  { transform: translateY(0); }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.btn-primary {
+  background: var(--color-primary);
+  color: #fff;
+  box-shadow: 0 4px 14px rgba(124, 58, 237, 0.4);
+}
+.btn-primary:hover { box-shadow: 0 6px 20px rgba(124, 58, 237, 0.6); }
+
+.btn-secondary {
+  background: var(--color-surface-2);
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+}
+
+.btn-accent {
+  background: var(--color-accent);
+  color: #000;
+  box-shadow: 0 4px 14px rgba(245, 158, 11, 0.4);
+}
+
+/* ---- Submit feedback ---- */
+.submit-feedback {
+  font-size: 0.85rem;
+  margin-top: -4px;
+  min-height: 20px;
+}
+.submit-feedback.success { color: var(--color-success); }
+.submit-feedback.error   { color: var(--color-danger); }
+
+/* ---- Menu Screen ---- */
+.menu-screen {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  background: radial-gradient(ellipse at center, #16162a 0%, #0d0d1a 100%);
+}
+
+.menu-title {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 6vw, 4rem);
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  background: linear-gradient(135deg, var(--color-primary-lit), var(--color-accent));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-align: center;
+}
+
+.menu-subtitle {
+  color: var(--color-muted);
+  font-size: 1rem;
+  letter-spacing: 0.05em;
+}
+
+.menu-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 220px;
+}
+
+/* ---- Floating balloons background animation (menu) ---- */
+.balloon-bg {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.balloon-bg .b {
+  position: absolute;
+  bottom: -60px;
+  border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+  opacity: 0.15;
+  animation: float-up linear infinite;
+}
+
+@keyframes float-up {
+  to { transform: translateY(-110vh); }
+}
