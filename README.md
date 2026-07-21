@@ -5,10 +5,7 @@ A full-stack browser game built with the **MERN stack** and **Phaser 3** as the 
 **Live demo**: _(add URL after deployment)_
 
 ---
-//
-
-ok which you need if i update ui like add sound functionalities and proper arrow or img, or and arrow picker which creent shows like a motor so the below 50 percent safe areas where no ballon shows i wannt place high end tower area img so our game looks professional 
-
+ 
 
 
 ## Tech Stack
