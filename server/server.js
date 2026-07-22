@@ -12,6 +12,9 @@ const authRoutes = require('./routes/authRoutes');
 const app = express();
 const PORT = process.env.PORT || 5000;
 
+// --- Trust Railway Reverse Proxy (REQUIRED for rate limiter to see real IPs) ---
+app.set('trust proxy', 1);
+
 // --- Connect to MongoDB ---
 connectDB();
 
@@ -41,22 +44,22 @@ app.use('/api/auth/', authLimiter);
 
 // --- CORS Middleware ---
 const allowedOrigins = [
-  process.env.CORS_ORIGIN, // Production frontend URL (Vercel)
-  'http://localhost:5173', // Vite local development
+  process.env.CORS_ORIGIN,      // e.g. https://balloon-shooter-eight.vercel.app
+  'http://localhost:5173',       // Vite local dev
   'http://localhost:3000',
+  'http://localhost:3001',
 ].filter(Boolean);
 
 app.use(cors({
   origin: (origin, callback) => {
-    // Allow requests with no origin (like mobile apps, curl, postman)
-    if (!origin || allowedOrigins.indexOf(origin) !== -1 || process.env.NODE_ENV !== 'production') {
-      callback(null, true);
-    } else {
-      callback(new Error('Not allowed by CORS'));
-    }
+    // Allow requests with no origin (mobile apps, curl, healthchecks)
+    if (!origin) return callback(null, true);
+    if (allowedOrigins.indexOf(origin) !== -1) return callback(null, true);
+    callback(new Error(`Origin ${origin} not allowed by CORS`));
   },
-  methods: ['GET', 'POST'],
-  credentials: true
+  methods: ['GET', 'POST', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization'],
+  credentials: true,
 }));
 
 app.use(express.json({ limit: '10kb' })); // Parse JSON request bodies with payload limit
@@ -77,5 +80,6 @@ app.use((req, res) => {
 
 // --- Start Server ---
 app.listen(PORT, () => {
-  console.log(`Server running on http://localhost:${PORT}`);
+  console.log(`Server running on port ${PORT} | NODE_ENV=${process.env.NODE_ENV || 'development'}`);
 });
+
