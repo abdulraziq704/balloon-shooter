@@ -54,7 +54,7 @@ export default function AuthModal({ onSuccess, onClose }) {
           />
           {error && <p className="submit-feedback error">{error}</p>}
           
-          <button type="submit" className="btn btn-accent" disabled={loading || !username || !password}>
+          <button type="submit" className="btn btn-white-glow" disabled={loading || !username || !password} style={{ width: '100%', padding: '12px 20px', fontSize: '0.95rem' }}>
             {loading ? 'Authenticating...' : (isLogin ? 'Login' : 'Sign Up')}
           </button>
         </form>

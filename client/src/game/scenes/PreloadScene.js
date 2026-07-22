@@ -11,8 +11,8 @@ export default class PreloadScene extends Phaser.Scene {
   }
 
   preload() {
-    // Load the custom roof asset from the public/images folder
-    this.load.image('main_roof', '/images/main.png');
+    // Load the custom scene background asset from the public/images folder
+    this.load.image('main_roof', '/images/scene.png');
     this.load.image('arrow_img', 'arrow_img.png');
   }
 
@@ -30,23 +30,23 @@ export default class PreloadScene extends Phaser.Scene {
 
     balloonColors.forEach(({ key, color, shine }) => {
       const gfx = this.make.graphics({ x: 0, y: 0, add: false });
-      // Main balloon body — rounded ellipse
+      // Main balloon body — rounded ellipse centered at y=38 (7px margin at top prevents clipping)
       gfx.fillStyle(color, 1);
-      gfx.fillEllipse(32, 30, 56, 64);
+      gfx.fillEllipse(32, 38, 54, 62);
       // Glossy highlight on upper-left for a 3D look
       gfx.fillStyle(shine, 0.45);
-      gfx.fillEllipse(22, 16, 18, 22);
+      gfx.fillEllipse(23, 24, 16, 20);
       // Small top specular dot
-      gfx.fillStyle(0xffffff, 0.3);
-      gfx.fillCircle(26, 13, 5);
+      gfx.fillStyle(0xffffff, 0.45);
+      gfx.fillCircle(26, 20, 4);
       // Knot at bottom of balloon
       gfx.fillStyle(color, 1);
-      gfx.fillTriangle(28, 60, 36, 60, 32, 70);
+      gfx.fillTriangle(27, 68, 37, 68, 32, 77);
       // Thin string below knot
       gfx.lineStyle(1.5, 0xaaaaaa, 0.7);
-      gfx.lineBetween(32, 70, 32, 84);
-      // Bake into a reusable texture
-      gfx.generateTexture(key, 64, 88);
+      gfx.lineBetween(32, 77, 32, 92);
+      // Bake into a reusable texture (64x96 prevents top/bottom edge clipping)
+      gfx.generateTexture(key, 64, 96);
       gfx.destroy();
     });
 

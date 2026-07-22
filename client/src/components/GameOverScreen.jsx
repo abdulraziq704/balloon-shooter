@@ -78,7 +78,7 @@ export default function GameOverScreen({ score, onRestart, onBack }) {
             ) : (
               <button
                 type="button"
-                className="btn btn-primary"
+                className="btn btn-white-glow"
                 onClick={() => setShowAuth(true)}
               >
                 🔐 Login / Signup to Submit Score

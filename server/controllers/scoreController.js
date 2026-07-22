@@ -2,9 +2,9 @@ const Score = require('../models/Score');
 
 /**
  * POST /api/scores
- * Protected route. Validates and saves a new score to the database.
+ * Protected route. Updates or saves player's high score to the database.
  * Username is securely extracted from the verified JWT (req.user.username).
- * Basic anti-cheat: rejects scores > 500, non-integers, and negative values.
+ * Replaces duplicate entries by keeping only the player's highest score.
  */
 const submitScore = async (req, res) => {
   try {
@@ -30,8 +30,28 @@ const submitScore = async (req, res) => {
       return res.status(400).json({ message: 'Score exceeds maximum allowed value.' });
     }
 
-    const newScore = await Score.create({ name: name.trim(), score });
-    res.status(201).json(newScore);
+    const playerName = name.trim();
+    
+    // Search for an existing score record for this player (case-insensitive)
+    const existingEntry = await Score.findOne({
+      name: { $regex: new RegExp(`^${playerName}$`, 'i') }
+    });
+
+    let savedScore;
+    if (existingEntry) {
+      // Only update the database if the new score is higher than their previous high score
+      if (score > existingEntry.score) {
+        existingEntry.score = score;
+        existingEntry.createdAt = new Date();
+        savedScore = await existingEntry.save();
+      } else {
+        savedScore = existingEntry;
+      }
+    } else {
+      savedScore = await Score.create({ name: playerName, score });
+    }
+
+    res.status(201).json(savedScore);
   } catch (error) {
     console.error('submitScore error:', error.message);
     res.status(500).json({ message: 'Server error while saving score.' });
@@ -40,15 +60,33 @@ const submitScore = async (req, res) => {
 
 /**
  * GET /api/scores/top?limit=10
- * Returns the top N scores sorted by score descending.
+ * Returns top unique players sorted by highest score descending.
  */
 const getTopScores = async (req, res) => {
   try {
     const limit = parseInt(req.query.limit) || 10;
-    const scores = await Score.find()
-      .sort({ score: -1 }) // Sort descending by score
-      .limit(limit)
-      .select('name score createdAt'); // Only return needed fields
+    
+    // Aggregation ensures each player appears ONCE with their highest score
+    const scores = await Score.aggregate([
+      {
+        $group: {
+          _id: { $toLower: "$name" },
+          name: { $first: "$name" },
+          score: { $max: "$score" },
+          createdAt: { $first: "$createdAt" }
+        }
+      },
+      { $sort: { score: -1 } },
+      { $limit: limit },
+      {
+        $project: {
+          _id: 0,
+          name: 1,
+          score: 1,
+          createdAt: 1
+        }
+      }
+    ]);
 
     res.status(200).json(scores);
   } catch (error) {

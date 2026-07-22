@@ -53,7 +53,7 @@ export default class Balloon extends Phaser.Physics.Arcade.Sprite {
    * otherwise the Group.add() method will overwrite the body velocity.
    */
   launch() {
-    this.body.setCircle(24 * this._baseScale, 6 * this._baseScale, 0);
+    this.body.setCircle(24 * this._baseScale, 8 * this._baseScale, 14 * this._baseScale);
     
     const speed = Phaser.Math.Between(65 + this._tierBoost, 140 + this._tierBoost);
     this.body.setVelocityY(-speed);

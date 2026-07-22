@@ -54,29 +54,35 @@ export default function App() {
 
       {/* Main menu — sits on top of bg with z-index from CSS */}
       <div className="menu-screen">
-        <h1 className="menu-title">🎈 Balloon<br />Shooter</h1>
-        <p className="menu-subtitle">Pop as many as you can in 60 seconds</p>
+        <div className={`menu-container ${showBoard ? 'has-board' : ''}`}>
+          {/* Main Hero Card */}
+          <div className="menu-hero">
+            <h1 className="menu-title">Balloon<br />Shooter</h1>
+            <p className="menu-subtitle">Pop as many as you can in 60 seconds</p>
 
-        <div className="menu-buttons">
-          <button
-            className="btn btn-primary"
-            onClick={() => { setScreen('game'); setShowBoard(false); }}
-          >
-            ▶ Play
-          </button>
-          <button
-            className="btn btn-secondary"
-            onClick={() => setShowBoard(v => !v)}
-          >
-            🏆 {showBoard ? 'Hide' : 'View'} Leaderboard
-          </button>
-        </div>
-
-        {showBoard && (
-          <div style={{ marginTop: '16px' }}>
-            <Leaderboard autoFetch={true} />
+            <div className="menu-buttons">
+              <button
+                className="btn btn-primary btn-play-lg"
+                onClick={() => { setScreen('game'); setShowBoard(false); }}
+              >
+                ▶ Play Game
+              </button>
+              <button
+                className="btn btn-secondary"
+                onClick={() => setShowBoard(v => !v)}
+              >
+                🏆 {showBoard ? 'Hide' : 'View'} Leaderboard
+              </button>
+            </div>
           </div>
-        )}
+
+          {/* Side Leaderboard Panel */}
+          {showBoard && (
+            <div className="menu-board-wrapper">
+              <Leaderboard autoFetch={true} />
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );

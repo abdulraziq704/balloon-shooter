@@ -12,11 +12,15 @@ export default function HUD({ score, timeLeft }) {
 
   return (
     <div className="hud">
-      <div className="hud-stat">
-        🎈 Score: <span>{score}</span>
+      <div className="hud-stat hud-score">
+        <span className="hud-icon">🎈</span>
+        <span className="hud-label">Score:</span>
+        <span className="hud-value">{score}</span>
       </div>
       <div className={timerClass}>
-        ⏱ Time: <span>{timeLeft}s</span>
+        <span className="hud-icon">⏱</span>
+        <span className="hud-label">Time:</span>
+        <span className="hud-value">{timeLeft}s</span>
       </div>
     </div>
   );

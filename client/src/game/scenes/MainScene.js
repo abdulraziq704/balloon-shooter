@@ -126,63 +126,24 @@ export default class MainScene extends Phaser.Scene {
    *  - Top half: night-sky dark blue → darker blue
    *  - Bottom half: deep dark space (shooter zone)
    */
+  /**
+   * Draws full scenery background image ('scene.png') at depth 0.
+   */
   _drawBackground(width, height) {
-    // Top half — balloon zone sky
-    const topBg = this.add.graphics();
-    topBg.fillGradientStyle(0x0a0a1e, 0x0a0a1e, 0x0d0d2b, 0x0d0d2b, 1);
-    topBg.fillRect(0, 0, width, this.dividerY);
-    topBg.setDepth(0);
-
-    // Bottom half — shooter platform zone (slightly lighter/different tint)
-    const botBg = this.add.graphics();
-    botBg.fillGradientStyle(0x0f0a22, 0x0f0a22, 0x130c2a, 0x130c2a, 1);
-    botBg.fillRect(0, this.dividerY, width, height - this.dividerY);
-    // Depth 4 masks the balloons (which are at Depth 3) in the bottom zone
-    botBg.setDepth(4);
+    const bg = this.add.image(width / 2, height / 2, 'main_roof');
+    bg.setDisplaySize(width, height);
+    bg.setDepth(0);
   }
 
   /**
-   * Draws the stylized ground strip at the divider line.
-   * Includes a glowing horizon line + grid-dot pattern for a sci-fi look.
+   * Ground zone (no foreground overlay blocking balloons).
    */
   _drawGroundZone(width, height) {
-    const gfx = this.add.graphics();
-    gfx.setDepth(4);
-
-    // ── Horizon glow line ──────────────────────────────────────
-    gfx.lineStyle(3, 0x7c3aed, 0.9);
-    gfx.lineBetween(0, this.dividerY, width, this.dividerY);
-    for (let i = 1; i <= 6; i++) {
-      gfx.lineStyle(2, 0x6d28d9, 0.12 / i);
-      gfx.lineBetween(0, this.dividerY + i * 3, width, this.dividerY + i * 3);
-    }
-
-    // ── Tower Base Image ───────────────────────────────────────
-    // Draw the high-end generated tower asset in the bottom zone, masking balloons
-    // REPLACED WITH USER'S CUSTOM IMAGE 'main.png'
-    const tower = this.add.image(width / 2, height, 'main_roof');
-    tower.setOrigin(0.5, 1); // Anchor at bottom-center
-    tower.setDepth(4);
-    
-    // To style its width and height evenly without warping it:
-    // This scales the image so its width matches the screen, 
-    // and its height scales proportionally!
-    tower.displayWidth = width;
-    tower.scaleY = tower.scaleX; // Match the vertical scale to the horizontal scale
+    // scene.png renders behind all balloons (depth 0)
   }
 
-  /** Decorative star field rendered only within the balloon zone (top half) */
+  /** Starfield effect (disabled for crisp view of scene.png) */
   _createStarfield(width, maxY) {
-    const gfx = this.add.graphics();
-    gfx.setDepth(1);
-    for (let i = 0; i < 130; i++) {
-      const x    = Phaser.Math.Between(0, width);
-      const y    = Phaser.Math.Between(0, maxY - 10);
-      const size = Phaser.Math.FloatBetween(0.4, 1.8);
-      const alpha = Phaser.Math.FloatBetween(0.3, 0.9);
-      gfx.fillStyle(0xffffff, alpha);
-      gfx.fillCircle(x, y, size);
-    }
   }
 
   /** (Re)starts the balloon spawn timer with the current spawnInterval */
@@ -245,9 +206,11 @@ export default class MainScene extends Phaser.Scene {
       pointer.x, pointer.y
     );
 
-    // Spawn the arrow at the barrel tip (40px above the shooter's pivot)
-    const spawnX = this.shooter.x;
-    const spawnY = this.shooter.y - 40 * this.shooter.scaleY;
+    // Spawn the arrow at the barrel tip (offset dynamically based on the aim angle)
+    const dist = 40 * this.shooter.scaleY;
+    const spawnX = this.shooter.x + Math.cos(angle) * dist;
+    const spawnY = this.shooter.y + Math.sin(angle) * dist;
+    
     const arrow = new Arrow(this, spawnX, spawnY, angle);
     this.arrowsGroup.add(arrow);
     // MUST call fire() after adding to group so Physics Group doesn't reset velocity
