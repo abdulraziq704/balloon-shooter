@@ -453,3 +453,91 @@ body {
 @keyframes float-up {
   to { transform: translateY(-110vh); }
 }
+
+/* ---- HUD Bottom Controls Bar ---- */
+.hud-bottom-bar {
+  position: absolute;
+  bottom: 16px;
+  left: 20px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  z-index: 15;
+  pointer-events: auto; /* Allow clicking on bottom controls overlay */
+}
+
+.hud-btn-circular {
+  background: rgba(13, 13, 26, 0.75);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 50%;
+  width: 44px;
+  height: 44px;
+  font-size: 1.15rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+  transition: all 0.2s ease-in-out;
+  pointer-events: auto;
+}
+
+.hud-btn-circular:hover {
+  background: rgba(124, 58, 237, 0.35);
+  border-color: rgba(124, 58, 237, 0.6);
+  box-shadow: 0 0 14px rgba(124, 58, 237, 0.5);
+  transform: scale(1.08);
+}
+
+.hud-btn-circular:active {
+  transform: scale(0.96);
+}
+
+.hud-btn-circular.muted {
+  background: rgba(239, 68, 68, 0.15);
+  border-color: rgba(239, 68, 68, 0.4);
+}
+
+.hud-btn-circular.muted:hover {
+  background: rgba(239, 68, 68, 0.3);
+  border-color: rgba(239, 68, 68, 0.6);
+  box-shadow: 0 0 14px rgba(239, 68, 68, 0.4);
+}
+
+.hud-btn-terminate {
+  background: rgba(220, 38, 38, 0.22);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(220, 38, 38, 0.45);
+  border-radius: 30px;
+  padding: 8px 18px;
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #fca5a5;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+  transition: all 0.2s ease-in-out;
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.hud-btn-terminate:hover {
+  background: #dc2626;
+  color: #ffffff;
+  border-color: #dc2626;
+  box-shadow: 0 0 18px rgba(220, 38, 38, 0.6);
+  transform: scale(1.04);
+}
+
+.hud-btn-terminate:active {
+  transform: scale(0.96);
+}

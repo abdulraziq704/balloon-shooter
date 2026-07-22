@@ -336,4 +336,11 @@ export default class MainScene extends Phaser.Scene {
       this.scene.start('GameOverScene', { score: this.score });
     });
   }
+
+  /** Forcefully terminates the game session immediately */
+  terminateGame() {
+    if (this.gameOver) return;
+    this.timeLeft = 0;
+    this._endGame();
+  }
 }

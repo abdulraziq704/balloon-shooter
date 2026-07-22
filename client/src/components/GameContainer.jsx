@@ -3,17 +3,11 @@ import Phaser from 'phaser';
 import gameConfig from '../game/config';
 import HUD from './HUD';
 import GameOverScreen from './GameOverScreen';
+import { setMute, getMute } from '../game/audio';
 
 /**
  * GameContainer
  * Mounts the Phaser game instance into a ref'd div.
- *
- * Key patterns:
- * - useRef for the div (avoids React re-renders causing Phaser remounts)
- * - useEffect cleanup destroys the Phaser instance (critical for React StrictMode
- *   which runs effects twice in development to catch side-effects)
- * - Score and timer state live in React here; Phaser scenes emit events
- *   that update this state so the React HUD layer stays in sync.
  */
 export default function GameContainer({ onBackToMenu }) {
   const containerRef = useRef(null);
@@ -23,6 +17,7 @@ export default function GameContainer({ onBackToMenu }) {
   const [timeLeft,  setTimeLeft]  = useState(60);
   const [isGameOver, setIsGameOver] = useState(false);
   const [finalScore, setFinalScore] = useState(0);
+  const [isMuted,    setIsMuted]    = useState(getMute());
 
   useEffect(() => {
     if (!containerRef.current) return;
@@ -90,6 +85,23 @@ export default function GameContainer({ onBackToMenu }) {
     }
   };
 
+  /** Toggle sound mute state */
+  const handleToggleMute = () => {
+    const nextMuted = !isMuted;
+    setIsMuted(nextMuted);
+    setMute(nextMuted);
+  };
+
+  /** Instantly terminate the current game session */
+  const handleTerminateGame = () => {
+    if (gameRef.current) {
+      const mainScene = gameRef.current.scene.getScene('MainScene');
+      if (mainScene) {
+        mainScene.terminateGame();
+      }
+    }
+  };
+
   return (
     <div className="game-container" style={{ position: 'relative', width: '100%', height: '100%' }}>
       {/* Phaser canvas mounts here */}
@@ -97,6 +109,26 @@ export default function GameContainer({ onBackToMenu }) {
 
       {/* React HUD overlay (score + timer) — pointer-events: none so clicks reach canvas */}
       {!isGameOver && <HUD score={score} timeLeft={timeLeft} />}
+
+      {/* Bottom controls overlay (Sound toggle + Terminate button) */}
+      {!isGameOver && (
+        <div className="hud-bottom-bar">
+          <button 
+            className={`hud-btn-circular ${isMuted ? 'muted' : ''}`}
+            onClick={handleToggleMute}
+            title={isMuted ? "Unmute Sound" : "Mute Sound"}
+          >
+            {isMuted ? '🔇' : '🔊'}
+          </button>
+          <button 
+            className="hud-btn-terminate"
+            onClick={handleTerminateGame}
+            title="Terminate Game"
+          >
+            ⏹ Terminate
+          </button>
+        </div>
+      )}
 
       {/* Game Over overlay */}
       {isGameOver && (

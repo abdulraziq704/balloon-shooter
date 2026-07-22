@@ -13,7 +13,6 @@ export default class PreloadScene extends Phaser.Scene {
   preload() {
     // Load the custom scene background asset from the public/images folder
     this.load.image('main_roof', '/images/scene.png');
-    this.load.image('arrow_img', 'arrow_img.png');
   }
 
   create() {

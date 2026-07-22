@@ -1,5 +1,14 @@
 const AudioContext = window.AudioContext || window.webkitAudioContext;
 let audioCtx;
+let isMuted = false;
+
+export const setMute = (mute) => {
+  isMuted = !!mute;
+};
+
+export const getMute = () => {
+  return isMuted;
+};
 
 export const initAudio = () => {
   if (!audioCtx) {
@@ -8,7 +17,7 @@ export const initAudio = () => {
 };
 
 export const playShootSound = () => {
-  if (!audioCtx) return;
+  if (isMuted || !audioCtx) return;
   const t = audioCtx.currentTime;
   
   const osc = audioCtx.createOscillator();
@@ -31,7 +40,7 @@ export const playShootSound = () => {
 };
 
 export const playPopSound = () => {
-  if (!audioCtx) return;
+  if (isMuted || !audioCtx) return;
   const t = audioCtx.currentTime;
   
   const osc = audioCtx.createOscillator();
